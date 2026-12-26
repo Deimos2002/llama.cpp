@@ -1150,6 +1150,21 @@ static void test_decision_escape(testing & t) {
     });
 }
 
+static void test_rerank_wordpiece(testing & t) {
+    const auto path = std::filesystem::path(__FILE__).parent_path() / "../models/ggml-vocab-bert-bge.gguf";
+    auto params = llama_model_default_params();
+    params.vocab_only = true;
+    llama_model_ptr model(llama_model_load_from_file(path.string().c_str(), params));
+    if (!t.assert_true("load WordPiece vocabulary", model != nullptr)) {
+        return;
+    }
+
+    const auto * vocab = llama_model_get_vocab(model.get());
+    const auto prompt = format_prompt_rerank(model.get(), vocab, nullptr, "hello", "world", {}, {}, {});
+    const auto expected = common_tokenize(vocab, "[CLS]hello[SEP]world[SEP]", false, true);
+    t.assert_true("separate query and terminate document", prompt.get_tokens() == expected);
+}
+
 static void test_rerank_template(testing & t) {
     struct test_case {
         const char * name;
@@ -1905,6 +1920,7 @@ int main(int argc, char ** argv) {
     t.test("server_queue_deferred_order",     test_server_queue_deferred_order);
     t.test("decision_escape",                 test_decision_escape);
     t.test("rerank_template",                 test_rerank_template);
+    t.test("rerank_wordpiece",                test_rerank_wordpiece);
     t.test("decision_class_scores",           test_decision_class_scores);
     t.test("decision_ocr_jev_validation",     test_decision_ocr_jev_validation);
     t.test("decision_media_fields",           test_decision_media_fields);

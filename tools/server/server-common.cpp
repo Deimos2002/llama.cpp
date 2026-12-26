@@ -2389,6 +2389,8 @@ server_tokens format_prompt_rerank(
         result.push_back(doc_tokens);
         if (llama_vocab_get_add_eos(vocab)) {
             result.push_back(eos_token);
+        } else if (llama_vocab_type(vocab) == LLAMA_VOCAB_TYPE_WPM && llama_vocab_get_add_sep(vocab)) {
+            result.push_back(llama_vocab_sep(vocab));
         }
     }
 
